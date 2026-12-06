@@ -1,0 +1,17 @@
+# Landing pages are crawlable. The image endpoints (SVG cards, graphs, badges) are blocked:
+# crawling them only spends GitHub API quota. README embeds are unaffected, since GitHub's
+# image proxy does not use robots.txt.
+User-agent: *
+Allow: /
+Disallow: /streak/?
+Disallow: /streak?
+Disallow: /cards/api/
+Disallow: /graph/graph
+Disallow: /graph/data
+Disallow: /pin/api
+Allow: /chart/$
+Allow: /chart/index.css
+Disallow: /chart/
+Disallow: /badge/api/
+
+Sitemap: https://gh.kayanshah.com/sitemap.xml

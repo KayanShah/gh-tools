@@ -52,6 +52,8 @@ export function renderDemoPage(cookieHeader: string): string {
         gtag('config', 'G-48CYVH0XEF');
     </script>
     <title>GitHub Readme Streak Stats Demo</title>
+    <meta name="description" content="Generate a GitHub contribution streak stats card for your profile README: current streak, longest streak and total contributions.">
+    <link rel="canonical" href="https://gh.kayanshah.com/streak/demo/">
     <link rel="stylesheet" href="./css/style.css?v=${VERSION}">
     <link rel="stylesheet" href="./css/toggle-dark.css?v=${VERSION}">
 

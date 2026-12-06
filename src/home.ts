@@ -116,6 +116,7 @@ export function homePage(): string {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>gh.kayanshah.com — GitHub README tools</title>
+  <link rel="canonical" href="https://gh.kayanshah.com/">
   <meta name="description" content="Streak stats, summary cards, activity graph, project cards, contribution chart and follower badges for GitHub profile READMEs.">
   <style>
     :root { color-scheme: light dark; --bg: #fff; --fg: #1f2328; --muted: #59636e; --line: #d1d9e0; --card: #f6f8fa; --accent: #0969da; }
