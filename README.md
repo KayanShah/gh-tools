@@ -14,7 +14,24 @@ To move an old URL, swap the host for `gh.kayanshah.com/<prefix>` and leave the 
 | GitHub Chart API | `/chart` | `kayan-github-chart-api.onrender.com/409ba5/X` | `gh.kayanshah.com/chart/409ba5/X` |
 | Follower Badges | `/badge` | `gh-follower-badge.vercel.app/api/goal?_username=X` | `gh.kayanshah.com/badge/api/goal?_username=X` |
 
+
 Each tool's builder or landing page is at its prefix: `/streak/demo/`, `/cards/`, `/graph/`, `/pin/`, `/chart/`.
+
+
+## Example:
+<table>
+  <tr>
+    <td><img src="https://gh.kayanshah.com/streak?user=KayanShah" alt="GitHub Streak" width="220" /></td>
+    <td><img src="https://gh.kayanshah.com/cards/api/cards/stats?username=KayanShah" alt="Profile Summary Stats" width="220" /></td>
+    <td><img src="https://gh.kayanshah.com/graph/graph?username=KayanShah" alt="GitHub Activity Graph" width="220" /></td>
+  </tr>
+  <tr>
+    <td><img src="https://gh.kayanshah.com/pin/api/pin/?username=KayanShah&repo=kayanshah" alt="Pinned Repo" width="220" /></td>
+    <td><img src="https://gh.kayanshah.com/chart/409ba5/KayanShah" alt="GitHub Contribution Chart" width="220" /></td>
+    <td><img src="https://gh.kayanshah.com/badge/api/goal?_username=KayanShah" alt="GitHub Followers" width="220" /></td>
+  </tr>
+</table>
+
 
 ## Layout
 
