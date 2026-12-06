@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kayan Shah - GitHub Stats API</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --nord0: #2e3440;
+      --nord1: #3b4252;
+      --nord2: #434c5e;
+      --nord3: #4c566a;
+      --nord4: #d8dee9;
+      --nord5: #e5e9f0;
+      --nord6: #eceff4;
+      --nord7: #8fbcbb;
+      --nord8: #88c0d0;
+      --nord9: #81a1c1;
+      --nord10: #5e81ac;
+      --nord11: #bf616a;
+      --nord12: #d08770;
+      --nord13: #ebcb8b;
+      --nord14: #a3be8c;
+      --nord15: #b48ead;
+
+      --bg: var(--nord0);
+      --surface: var(--nord1);
+      --border: var(--nord2);
+      --text: var(--nord5);
+      --muted: var(--nord3);
+      --accent: var(--nord8);
+      --card-bg: var(--nord1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(136,192,208,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(136,192,208,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      top: -200px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 800px;
+      height: 600px;
+      background: radial-gradient(ellipse, rgba(136,192,208,0.07) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 80px 24px 60px;
+    }
+
+    /* Header */
+    header { margin-bottom: 64px; animation: fadeUp 0.6s ease both; }
+
+    .label {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .label::before {
+      content: '';
+      display: inline-block;
+      width: 24px;
+      height: 1px;
+      background: var(--accent);
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(36px, 6vw, 64px);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      margin-bottom: 20px;
+    }
+    h1 .name {
+      background: linear-gradient(135deg, var(--nord6) 30%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    h1 .sub {
+      display: block;
+      color: var(--muted);
+      font-size: 0.55em;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      margin-top: 6px;
+    }
+
+    .description {
+      font-size: 14px;
+      line-height: 1.8;
+      color: var(--nord4);
+      max-width: 520px;
+    }
+    .description a {
+      color: var(--accent);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(136,192,208,0.3);
+      transition: border-color 0.2s;
+    }
+    .description a:hover { border-color: var(--accent); }
+
+    /* Divider */
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, var(--accent) 0%, transparent 60%);
+      margin: 48px 0;
+      opacity: 0.2;
+      animation: fadeUp 0.6s 0.1s ease both;
+    }
+
+    /* Section label */
+    .section-label {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 24px;
+      animation: fadeUp 0.6s 0.2s ease both;
+    }
+
+    /* Endpoints */
+    .endpoints {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      animation: fadeUp 0.6s 0.3s ease both;
+    }
+
+    .endpoint {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      transition: border-color 0.2s, background 0.2s;
+      text-decoration: none;
+      color: inherit;
+    }
+    .endpoint:hover { border-color: var(--accent); background: rgba(136,192,208,0.04); }
+
+    .method {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: rgba(136,192,208,0.1);
+      color: var(--accent);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .endpoint-path { font-size: 13px; color: var(--text); flex: 1; word-break: break-all; }
+    .endpoint-path .param { color: var(--nord15); }
+    .endpoint-desc { font-size: 11px; color: var(--muted); white-space: nowrap; }
+
+    /* Code card */
+    .code-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .code-header {
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+
+    .code-header-left { display: flex; align-items: center; gap: 8px; }
+
+    .dot { width: 8px; height: 8px; border-radius: 50%; }
+    .dot-red    { background: #bf616a; }
+    .dot-yellow { background: #ebcb8b; }
+    .dot-green  { background: #a3be8c; }
+
+    .copy-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      padding: 4px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .copy-btn.copied { border-color: var(--nord14); color: var(--nord14); }
+
+    .code-block {
+      padding: 20px;
+      font-size: 12px;
+      line-height: 1.9;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    /* Customiser */
+    .customiser-section {
+      margin-top: 56px;
+      animation: fadeUp 0.6s 0.45s ease both;
+    }
+
+    .tabs {
+      display: flex;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+    .tab {
+      flex: 1;
+      padding: 11px 0;
+      text-align: center;
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+      border: none;
+      background: var(--nord0);
+      transition: all 0.15s;
+      border-right: 1px solid var(--border);
+    }
+    .tab:last-child { border-right: none; }
+    .tab:hover { color: var(--text); background: rgba(136,192,208,0.04); }
+    .tab.active { background: var(--nord1); color: var(--accent); }
+
+    .customiser-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 7px; }
+    .field.full { grid-column: 1 / -1; }
+
+    .field label {
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .field input {
+      background: var(--nord0);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      padding: 10px 14px;
+      outline: none;
+      transition: border-color 0.2s;
+      width: 100%;
+    }
+    .field input:focus { border-color: var(--accent); }
+    .field input::placeholder { color: var(--muted); }
+
+    /* Theme chips */
+    .theme-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .theme-chip {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--nord4);
+      cursor: pointer;
+      transition: all 0.15s;
+      background: var(--nord0);
+      user-select: none;
+    }
+    .theme-chip:hover { border-color: var(--nord3); background: rgba(136,192,208,0.04); }
+    .theme-chip.active { border-color: var(--accent); color: var(--accent); background: rgba(136,192,208,0.08); }
+
+    .theme-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    /* Toggles */
+    .toggle-row { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .toggle { position: relative; width: 36px; height: 20px; flex-shrink: 0; }
+    .toggle input { opacity: 0; width: 0; height: 0; position: absolute; }
+    .toggle-track {
+      position: absolute;
+      inset: 0;
+      background: var(--border);
+      border-radius: 20px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .toggle input:checked + .toggle-track { background: var(--accent); }
+    .toggle-thumb {
+      position: absolute;
+      left: 3px; top: 3px;
+      width: 14px; height: 14px;
+      background: var(--nord6);
+      border-radius: 50%;
+      transition: transform 0.2s;
+      pointer-events: none;
+    }
+    .toggle input:checked ~ .toggle-thumb { transform: translateX(16px); }
+    .toggle-label { font-size: 12px; color: var(--nord4); }
+
+    /* Preview */
+    .preview-wrap {
+      margin-bottom: 16px;
+      min-height: 44px;
+    }
+    .preview-img {
+      display: block;
+      max-width: 100%;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    .preview-placeholder {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      padding: 14px 0 4px;
+    }
+
+    /* Links */
+    .links {
+      margin-top: 48px;
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      animation: fadeUp 0.6s 0.55s ease both;
+    }
+    .link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-family: 'DM Mono', monospace;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .link-btn-primary { background: var(--nord10); color: var(--nord6); }
+    .link-btn-primary:hover { background: var(--nord9); }
+    .link-btn-secondary { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .link-btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+    .link-btn-contact { background: transparent; color: var(--nord14); border: 1px solid var(--nord14); opacity: 0.85; }
+    .link-btn-contact:hover { background: rgba(163,190,140,0.1); opacity: 1; }
+
+    /* Footer */
+    footer {
+      margin-top: 80px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      animation: fadeUp 0.6s 0.65s ease both;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { color: var(--accent); }
+
+    .status { display: flex; align-items: center; gap: 6px; }
+    .status-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--nord14);
+      box-shadow: 0 0 6px var(--nord14);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+    @media (max-width: 600px) {
+      .customiser-grid { grid-template-columns: 1fr; }
+      .endpoint-desc { display: none; }
+      .links { flex-direction: column; }
+      .link-btn { justify-content: center; }
+      footer { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="label">self-hosted api</div>
+    <h1>
+      <span class="name">Kayan Shah</span>
+      <span class="sub">GitHub Profile Stats API</span>
+    </h1>
+    <p class="description">
+      A self-hosted deployment of <a href="https://github.com/anuraghazra/github-readme-stats" target="_blank">github-readme-stats</a> for generating dynamic GitHub stat cards used across my profile README. Powered by Vercel serverless functions.
+    </p>
+  </header>
+
+  <div class="divider"></div>
+
+  <div class="section-label">// available endpoints</div>
+  <div class="endpoints">
+    <a class="endpoint" href="/pin/api/pin/?username=KayanShah&repo=kayan-github-profile-projects-featured" target="_blank">
+      <span class="method">GET</span>
+      <span class="endpoint-path">/api/pin/?username=KayanShah&amp;<span class="param">repo={repo}</span></span>
+      <span class="endpoint-desc">Repo pin card</span>
+    </a>
+    <a class="endpoint" href="/pin/api?username=KayanShah" target="_blank">
+      <span class="method">GET</span>
+      <span class="endpoint-path">/api?username=KayanShah</span>
+      <span class="endpoint-desc">Stats card</span>
+    </a>
+    <a class="endpoint" href="/pin/api/top-langs/?username=KayanShah" target="_blank">
+      <span class="method">GET</span>
+      <span class="endpoint-path">/api/top-langs/?username=KayanShah</span>
+      <span class="endpoint-desc">Top languages</span>
+    </a>
+  </div>
+
+  <div class="divider" style="margin-top:48px;"></div>
+
+  <!-- ─── Customiser ─── -->
+  <div class="customiser-section">
+    <div class="section-label" style="margin-bottom:6px;">// card customiser</div>
+    <p style="font-size:12px;color:var(--nord4);margin-bottom:28px;line-height:1.8;">
+      Fill in your details and get ready-to-paste markdown. The card preview updates live.
+    </p>
+
+    <!-- Card type -->
+    <div class="tabs">
+      <button class="tab active" onclick="setType('pin',this)">📌&nbsp; Repo Pin</button>
+      <button class="tab" onclick="setType('stats',this)">📊&nbsp; Stats Card</button>
+      <button class="tab" onclick="setType('langs',this)">🗂&nbsp; Top Langs</button>
+    </div>
+
+    <!-- Inputs -->
+    <div class="customiser-grid">
+      <div class="field">
+        <label>GitHub Username</label>
+        <input type="text" id="inp-username" placeholder="e.g. KayanShah" oninput="generate()">
+      </div>
+
+      <div class="field" id="field-repo">
+        <label>Repository Name</label>
+        <input type="text" id="inp-repo" placeholder="e.g. my-cool-project" oninput="generate()">
+      </div>
+
+      <div class="field">
+        <label>Alt Text</label>
+        <input type="text" id="inp-alt" placeholder="e.g. My Project Card" oninput="generate()">
+      </div>
+
+      <div class="field">
+        <label>Link URL <span style="opacity:0.5;">(optional)</span></label>
+        <input type="text" id="inp-link" placeholder="https://github.com/you/repo" oninput="generate()">
+      </div>
+    </div>
+
+    <!-- Theme -->
+    <div style="margin-bottom:20px;">
+      <div class="field" style="gap:12px;">
+        <label>Theme</label>
+        <div class="theme-options" id="theme-options"></div>
+      </div>
+    </div>
+
+    <!-- Options -->
+    <div style="display:flex;gap:24px;flex-wrap:wrap;margin-bottom:28px;align-items:center;">
+      <label class="toggle-row">
+        <span class="toggle">
+          <input type="checkbox" id="opt-hide-border" onchange="generate()" checked>
+          <div class="toggle-track"></div>
+          <div class="toggle-thumb"></div>
+        </span>
+        <span class="toggle-label">Hide border</span>
+      </label>
+      <label class="toggle-row" id="row-show-owner">
+        <span class="toggle">
+          <input type="checkbox" id="opt-show-owner" onchange="generate()">
+          <div class="toggle-track"></div>
+          <div class="toggle-thumb"></div>
+        </span>
+        <span class="toggle-label">Show owner</span>
+      </label>
+    </div>
+
+    <!-- Output -->
+    <div class="preview-wrap" id="preview-wrap">
+      <div class="preview-placeholder" id="preview-placeholder">← preview will appear here once you enter a username</div>
+      <img id="preview-img" class="preview-img" src="" alt="Card preview" style="display:none;"
+           onerror="this.style.display='none'" onload="this.style.display='block'">
+    </div>
+
+    <div class="code-card">
+      <div class="code-header">
+        <div class="code-header-left">
+          <div class="dot dot-red"></div>
+          <div class="dot dot-yellow"></div>
+          <div class="dot dot-green"></div>
+          <span style="margin-left:4px;">markdown</span>
+        </div>
+        <button class="copy-btn" id="copy-btn" onclick="copyOutput()">copy</button>
+      </div>
+      <div class="code-block" id="output-block">
+        <span style="color:var(--muted);">← fill in your details above</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="links">
+    <a class="link-btn link-btn-primary" href="https://github.com/KayanShah/kayan-github-profile-projects-featured" target="_blank">
+      ↗ View Repository
+    </a>
+    <a class="link-btn link-btn-secondary" href="https://github.com/KayanShah" target="_blank">
+      github.com/KayanShah
+    </a>
+    <a class="link-btn link-btn-secondary" href="https://github.com/anuraghazra/github-readme-stats" target="_blank">
+      Upstream: anuraghazra/github-readme-stats
+    </a>
+    <a class="link-btn link-btn-contact" href="mailto:Kayan.shah@icloud.com">
+      ✉ Contact
+    </a>
+  </div>
+
+  <footer>
+    <span>Built by <a href="https://github.com/KayanShah" target="_blank">Kayan Shah</a> · Deployed on Vercel</span>
+    <span class="status">
+      <span class="status-dot"></span>
+      API operational
+    </span>
+  </footer>
+
+</div>
+<script>
+  const BASE = window.location.origin;
+
+  const THEMES = [
+    { id: 'nord',       label: 'Nord',        bg: '#2e3440' },
+    { id: 'dark',       label: 'Dark',        bg: '#1e1e2e' },
+    { id: 'radical',    label: 'Radical',     bg: '#141321' },
+    { id: 'tokyonight', label: 'Tokyo Night', bg: '#1a1b27' },
+    { id: 'dracula',    label: 'Dracula',     bg: '#282a36' },
+    { id: 'merko',      label: 'Merko',       bg: '#0a0f0b' },
+    { id: 'gruvbox',    label: 'Gruvbox',     bg: '#282828' },
+    { id: 'onedark',    label: 'One Dark',    bg: '#282c34' },
+    { id: 'cobalt',     label: 'Cobalt',      bg: '#193549' },
+    { id: 'default',    label: 'Default',     bg: '#fffefe' },
+  ];
+
+  let selectedTheme = 'nord';
+  let cardType = 'pin';
+
+  // Build theme chips
+  const tc = document.getElementById('theme-options');
+  THEMES.forEach(t => {
+    const chip = document.createElement('div');
+    chip.className = 'theme-chip' + (t.id === selectedTheme ? ' active' : '');
+    chip.innerHTML = `<span class="theme-swatch" style="background:${t.bg};"></span>${t.label}`;
+    chip.onclick = () => {
+      document.querySelectorAll('.theme-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      selectedTheme = t.id;
+      generate();
+    };
+    tc.appendChild(chip);
+  });
+
+  function setType(type, el) {
+    cardType = type;
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('field-repo').style.display = (type === 'pin') ? '' : 'none';
+    document.getElementById('row-show-owner').style.display = (type === 'pin') ? '' : 'none';
+    generate();
+  }
+
+  function buildUrl() {
+    const username = document.getElementById('inp-username').value.trim();
+    const repo     = document.getElementById('inp-repo').value.trim();
+    const hideBorder = document.getElementById('opt-hide-border').checked;
+    const showOwner  = document.getElementById('opt-show-owner').checked;
+    if (!username) return null;
+
+    let path, params = new URLSearchParams();
+
+    if (cardType === 'pin') {
+      if (!repo) return null;
+      path = '/pin/api/pin/';
+      params.set('username', username);
+      params.set('repo', repo);
+      if (showOwner) params.set('show_owner', 'true');
+    } else if (cardType === 'stats') {
+      path = '/pin/api';
+      params.set('username', username);
+    } else {
+      path = '/pin/api/top-langs/';
+      params.set('username', username);
+    }
+
+    params.set('theme', selectedTheme);
+    if (hideBorder) params.set('hide_border', 'true');
+
+    return `${BASE}${path}?${params.toString()}`;
+  }
+
+  function generate() {
+    const url  = buildUrl();
+    const alt  = document.getElementById('inp-alt').value.trim() || 'GitHub Card';
+    const link = document.getElementById('inp-link').value.trim();
+    const output = document.getElementById('output-block');
+    const img    = document.getElementById('preview-img');
+    const placeholder = document.getElementById('preview-placeholder');
+
+    if (!url) {
+      output.innerHTML = `<span style="color:var(--muted);">&#8592; fill in your details above</span>`;
+      img.style.display = 'none';
+      placeholder.style.display = '';
+      output.dataset.raw = '';
+      return;
+    }
+
+    // live preview
+    img.src = url;
+    img.style.display = 'block';
+    placeholder.style.display = 'none';
+
+    // build markdown
+    const md = link
+      ? `[![${alt}](${url})](${link})`
+      : `![${alt}](${url})`;
+
+    output.dataset.raw = md;
+
+    // syntax highlight: url in teal, brackets in blue, params in yellow
+    const safe = md.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+    // colour scheme: base url = nord7, params = nord13, brackets/labels = nord9
+    const highlighted = safe
+      .replace(/(\[.*?\])/g, `<span style="color:var(--nord9);">$1</span>`)
+      .replace(/(https?:\/\/[^\s)\]]+)/g, m => {
+        const [base, qs] = m.split('?');
+        if (!qs) return `<span style="color:var(--nord7);">${base}</span>`;
+        const qsColoured = qs.replace(/([^&=]+)=([^&]+)/g,
+          `<span style="color:var(--nord4);">$1</span>=<span style="color:var(--nord13);">$2</span>`);
+        return `<span style="color:var(--nord7);">${base}</span><span style="color:var(--nord4);">?</span>${qsColoured}`;
+      });
+
+    output.innerHTML = highlighted;
+  }
+
+  function copyOutput() {
+    const raw = document.getElementById('output-block').dataset.raw;
+    if (!raw) return;
+    navigator.clipboard.writeText(raw).then(() => {
+      const btn = document.getElementById('copy-btn');
+      btn.textContent = 'copied!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'copy'; btn.classList.remove('copied'); }, 2000);
+    });
+  }
+
+  // init
+  setType('pin', document.querySelector('.tab.active'));
+</script>
+</body>
+</html>

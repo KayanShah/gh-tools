@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub Activity Graph Generator</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #1e2430; color: #d8dee9; min-height: 100vh; padding: 40px 20px; }
+        h1 { font-size: 28px; margin-bottom: 8px; color: #88c0d0; }
+        h2 { font-size: 18px; margin: 24px 0 12px; color: #81a1c1; }
+        .subtitle { color: #6f7a8a; margin-bottom: 32px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .card { background: #2e3440; border-radius: 12px; padding: 24px; margin-bottom: 24px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        label { display: block; font-size: 13px; color: #81a1c1; margin-bottom: 6px; }
+        input[type="text"] { width: 100%; padding: 10px 12px; background: #3b4252; border: 1px solid #4c566a; border-radius: 8px; color: #d8dee9; font-size: 14px; outline: none; transition: border 0.2s; }
+        input[type="text"]:focus { border-color: #81a1c1; }
+        .color-row { display: flex; align-items: center; gap: 10px; }
+        input[type="color"] { width: 44px; height: 38px; border: none; border-radius: 8px; background: none; cursor: pointer; padding: 2px; }
+        input[type="text"].hex { flex: 1; }
+        .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #3b4252; }
+        .toggle-row:last-child { border-bottom: none; }
+        .toggle { position: relative; width: 44px; height: 24px; }
+        .toggle input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; inset: 0; background: #3b4252; border-radius: 24px; cursor: pointer; transition: 0.2s; }
+        .slider:before { content: ''; position: absolute; width: 18px; height: 18px; left: 3px; bottom: 3px; background: #4c566a; border-radius: 50%; transition: 0.2s; }
+        input:checked + .slider { background: #5e81ac; }
+        input:checked + .slider:before { transform: translateX(20px); background: white; }
+        .code-box { background: #242933; border-radius: 8px; padding: 16px; font-family: monospace; font-size: 13px; color: #a3be8c; word-break: break-all; line-height: 1.6; cursor: pointer; border: 1px solid #3b4252; transition: border 0.2s; }
+        .code-box:hover { border-color: #81a1c1; }
+        .copy-hint { font-size: 12px; color: #4c566a; margin-top: 6px; }
+        .copied { color: #a3be8c !important; }
+        #preview-img { width: 100%; border-radius: 8px; margin-top: 12px; min-height: 100px; }
+        .btn { background: #5e81ac; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-size: 15px; cursor: pointer; width: 100%; margin-top: 8px; transition: background 0.2s; }
+        .btn:hover { background: #81a1c1; }
+        .section-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: #4c566a; margin-bottom: 12px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>GitHub Activity Graph Generator 📈</h1>
+    <p class="subtitle">Hosted and updated by <a href="https://github.com/KayanShah" style="color:#81a1c1">KayanShah</a> · Modernised and polished the initial repo · Customise and copy your README code below</p>
+
+    <div class="card">
+        <p class="section-label">Configuration</p>
+        <div class="grid">
+            <div>
+                <label>GitHub Username</label>
+                <input type="text" id="username" value="KayanShah" oninput="update()">
+            </div>
+            <div>
+                <label>Custom Title (optional)</label>
+                <input type="text" id="custom_title" placeholder="GitHub Activity" oninput="update()">
+            </div>
+        </div>
+
+        <h2>Colours</h2>
+        <div class="grid">
+            <div>
+                <label>Background</label>
+                <div class="color-row">
+                    <input type="color" id="bg_color_picker" value="#2e3440" oninput="syncColor('bg_color', this.value)">
+                    <input type="text" class="hex" id="bg_color" value="2e3440" oninput="syncPicker('bg_color_picker', this.value); update()" maxlength="6">
+                </div>
+            </div>
+            <div>
+                <label>Text & Labels</label>
+                <div class="color-row">
+                    <input type="color" id="color_picker" value="#d8dee9" oninput="syncColor('color', this.value)">
+                    <input type="text" class="hex" id="color" value="d8dee9" oninput="syncPicker('color_picker', this.value); update()" maxlength="6">
+                </div>
+            </div>
+            <div>
+                <label>Line</label>
+                <div class="color-row">
+                    <input type="color" id="line_picker" value="#80a1c1" oninput="syncColor('line', this.value)">
+                    <input type="text" class="hex" id="line" value="80a1c1" oninput="syncPicker('line_picker', this.value); update()" maxlength="6">
+                </div>
+            </div>
+            <div>
+                <label>Points</label>
+                <div class="color-row">
+                    <input type="color" id="point_picker" value="#ffffff" oninput="syncColor('point', this.value)">
+                    <input type="text" class="hex" id="point" value="ffffff" oninput="syncPicker('point_picker', this.value); update()" maxlength="6">
+                </div>
+            </div>
+            <div>
+                <label>Area Fill</label>
+                <div class="color-row">
+                    <input type="color" id="area_color_picker" value="#61778f" oninput="syncColor('area_color', this.value)">
+                    <input type="text" class="hex" id="area_color" value="61778f" oninput="syncPicker('area_color_picker', this.value); update()" maxlength="6">
+                </div>
+            </div>
+        </div>
+
+        <h2>Options</h2>
+        <div class="toggle-row">
+            <label>Show area fill</label>
+            <label class="toggle"><input type="checkbox" id="area" checked oninput="update()"><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+            <label>Hide border</label>
+            <label class="toggle"><input type="checkbox" id="hide_border" checked oninput="update()"><span class="slider"></span></label>
+        </div>
+    </div>
+
+    <div class="card">
+        <p class="section-label">Markdown Code — click to copy</p>
+        <div class="code-box" id="code-box" onclick="copyCode()"></div>
+        <p class="copy-hint" id="copy-hint">Click to copy</p>
+    </div>
+
+    <div class="card">
+        <p class="section-label">Live Preview</p>
+        <img id="preview-img" src="" alt="Preview loading..." />
+    </div>
+</div>
+
+<script>
+    const BASE = window.location.origin;
+
+    function syncColor(id, hex) {
+        document.getElementById(id).value = hex.replace('#', '');
+        update();
+    }
+
+    function syncPicker(pickerId, hex) {
+        if (hex.length === 6) {
+            document.getElementById(pickerId).value = '#' + hex;
+        }
+    }
+
+    function buildURL() {
+        const username = document.getElementById('username').value || 'KayanShah';
+        const bg = document.getElementById('bg_color').value;
+        const color = document.getElementById('color').value;
+        const line = document.getElementById('line').value;
+        const point = document.getElementById('point').value;
+        const area_color = document.getElementById('area_color').value;
+        const area = document.getElementById('area').checked;
+        const hide_border = document.getElementById('hide_border').checked;
+        const title = document.getElementById('custom_title').value;
+
+        let url = `${BASE}/graph/graph?username=${username}&bg_color=${bg}&color=${color}&line=${line}&point=${point}&area_color=${area_color}`;
+        if (area) url += `&area=true`;
+        if (hide_border) url += `&hide_border=true`;
+        if (title) url += `&custom_title=${encodeURIComponent(title)}`;
+        return url;
+    }
+
+    function update() {
+        const url = buildURL();
+        document.getElementById('code-box').textContent = `![GitHub Activity Graph](${url})`;
+        document.getElementById('preview-img').src = url;
+        document.getElementById('copy-hint').textContent = 'Click to copy';
+        document.getElementById('copy-hint').classList.remove('copied');
+    }
+
+    function copyCode() {
+        const text = document.getElementById('code-box').textContent;
+        navigator.clipboard.writeText(text);
+        document.getElementById('copy-hint').textContent = '✓ Copied!';
+        document.getElementById('copy-hint').classList.add('copied');
+    }
+
+    update();
+</script>
+</body>
+</html>

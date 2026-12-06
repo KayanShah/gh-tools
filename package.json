@@ -1,0 +1,47 @@
+{
+  "name": "gh-tools",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Kayan's GitHub README tools (streak, summary cards, activity graph, project cards, contribution chart, follower badges) on one deployment.",
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "tsx watch scripts/dev-server.ts",
+    "start": "tsx scripts/dev-server.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --import tsx tests/*.test.ts"
+  },
+  "dependencies": {
+    "@actions/core": "^1.11.1",
+    "@panosoft/ramda-utils": "^0.2.8",
+    "@resvg/resvg-js": "^2.6.2",
+    "axios": "^1.21.1",
+    "co": "^4.6.0",
+    "cors": "^2.8.6",
+    "d3": "^6.7.0",
+    "dotenv": "^17.4.2",
+    "emoji-name-map": "^2.0.3",
+    "express": "^5.3.0",
+    "github-username-regex": "^1.0.0",
+    "is_js": "^0.9.0",
+    "js-abbreviation-number": "^1.4.0",
+    "jsdom": "^16.4.0",
+    "moment": "^2.31.0",
+    "node-chartist": "^1.0.5",
+    "ramda": "^0.18.0",
+    "retry-axios": "^2.6.0",
+    "word-wrap": "^1.2.5"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/d3": "^6.7.0",
+    "@vercel/node": "^5.0.0",
+    "@types/express": "^5.0.6",
+    "@types/jsdom": "^16.2.13",
+    "@types/node": "^24.19.4",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.3"
+  }
+}

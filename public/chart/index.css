@@ -1,0 +1,58 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    text-align: center;
+    background-color: #2e3440;
+    color: #d8dee9;
+    font-family: 'Segoe UI', verdana, arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.8;
+    padding: 40px 20px;
+}
+
+h1 { font-size: 26px; margin-bottom: 8px; color: #88c1d0; }
+h1 a { color: #88c1d0; text-decoration: none; }
+h1 a:hover { color: #d8dee9; }
+
+h3 { font-size: 16px; margin: 32px 0 12px; color: #81a1c1; }
+
+p { margin: 10px auto; max-width: 700px; }
+
+a { color: #81a1c1; }
+a:visited { color: #80a1c1; }
+a:hover { color: #d8dee9; }
+
+pre {
+    background-color: #3b4252;
+    border: 1px solid #4c566a;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 12px;
+    display: block;
+    text-align: left;
+    margin: 10px auto;
+    color: #a3be8c;
+    max-width: 700px;
+    width: 100%;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+}
+
+div.figure {
+    display: block;
+    margin: 16px auto;
+    width: 100%;
+}
+
+div.figure img {
+    max-width: 100%;
+    display: block;
+    margin: 0 auto;
+}
+
+p.caption {
+    font-size: 12px;
+    color: #4c566a;
+    margin-top: 6px;
+}
