@@ -34,15 +34,15 @@ const fetcher = (token: string, variables: any) => {
         },
         {
             query: `
-      query ProductiveTime($login: String!,$userId: ID!,$until: GitTimestamp!,,$since: GitTimestamp!) {
+      query ProductiveTime($login: String!,$userId: ID!,$until: GitTimestamp!,$since: GitTimestamp!,$repos: Int!,$commits: Int!) {
         user(login: $login) {
           contributionsCollection{
-            commitContributionsByRepository(maxRepositories:50) {
+            commitContributionsByRepository(maxRepositories:$repos) {
               repository {
                 defaultBranchRef {
                   target {
                     ... on Commit {
-                      history(first: 50,since: $since,until: $until,author:{id:$userId}) {
+                      history(first: $commits,since: $since,until: $until,author:{id:$userId}) {
                         edges {
                           node {
                             message
@@ -84,12 +84,25 @@ export async function getProductiveTime(
     }
 
     const userId = userIdResponse.data.data.user.id;
-    const res = await fetcher(token, {
-        login: username,
-        userId: userId,
-        until: until,
-        since: since
-    });
+    // The full query (50 repos x 50 commits) is heavy enough that GitHub sometimes
+    // answers 502 or times out. On a server error, retry with a smaller sample.
+    const sizes = [
+        {repos: 50, commits: 50},
+        {repos: 20, commits: 30},
+        {repos: 10, commits: 20}
+    ];
+    let res: any;
+    for (let i = 0; i < sizes.length; i++) {
+        try {
+            res = await fetcher(token, {login: username, userId, until, since, ...sizes[i]});
+            break;
+        } catch (err: any) {
+            const status = err?.response?.status;
+            const serverError = status === undefined || status >= 500;
+            if (!serverError || i === sizes.length - 1) throw err;
+            console.log(`ProductiveTime query failed (${status ?? err.code}); retrying with ${JSON.stringify(sizes[i + 1])}`);
+        }
+    }
 
     if (res.data.errors) {
         throw Error(res.data.errors[0].message || 'GetProductiveTime failed');

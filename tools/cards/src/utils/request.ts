@@ -11,9 +11,10 @@ export default function request(header: any, data: any): AxiosPromise<any> {
         method: 'post',
         headers: header,
         data: data,
+        timeout: 9000,
         raxConfig: {
-            retry: 3,
-            noResponseRetries: 3,
+            retry: 1,
+            noResponseRetries: 1,
             retryDelay: 1000,
             backoffType: 'linear',
             httpMethodsToRetry: ['POST'],

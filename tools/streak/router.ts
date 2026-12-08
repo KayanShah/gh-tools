@@ -40,6 +40,11 @@ export function phpParams(req: Request): Params {
 async function sendOutput(res: Response, output: StreakStats | string, params: Params, errorCode = 200) {
   const type = params.type ?? "svg";
   res.status(200); // always 200 so GitHub's image proxy shows error cards
+  if (typeof output === "string") {
+    // Error card: show it, but don't let Vercel's CDN or GitHub's image proxy keep it.
+    res.setHeader("Cache-Control", "no-store, max-age=0");
+    res.removeHeader("Expires");
+  }
   if (type === "json") {
     const data = typeof output === "string" ? { error: output, code: errorCode } : output;
     res.setHeader("Content-Type", "application/json");

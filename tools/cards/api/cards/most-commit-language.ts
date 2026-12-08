@@ -51,6 +51,9 @@ export default async (req: VercelRequest, res: VercelResponse) => {
         }
     } catch (err: any) {
         console.log(err);
+        res.setHeader('Content-Type', 'image/svg+xml');
+        // Never cache an error card: the next request should try GitHub again.
+        res.setHeader('Cache-Control', 'no-store, max-age=0');
         res.send(getErrorMsgCard(err.message, theme));
     }
 };
